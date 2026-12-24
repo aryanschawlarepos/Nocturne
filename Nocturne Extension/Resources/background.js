@@ -121,7 +121,8 @@ api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         type: "setSiteRule",
         domain: message.domain,
         enabled: message.enabled,
-        theme: message.theme ?? null
+        theme: message.theme ?? null,
+        ignoreDetectedDark: message.ignoreDetectedDark === true
       });
       sendResponse(response);
       return;

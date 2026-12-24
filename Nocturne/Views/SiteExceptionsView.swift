@@ -7,7 +7,7 @@ struct SiteExceptionsView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Per-site exceptions")
                 .font(.headline)
-            Text("Sites you disable or give a custom theme in the Safari popup appear here.")
+            Text("Sites you disable, give a custom theme, or force past another extension’s dark mode appear here.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
@@ -40,7 +40,7 @@ struct SiteExceptionsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(rule.domain)
                         .font(.body.weight(.medium))
-                    Text(rule.enabled ? store.settings.themeName(for: rule.theme) : "Disabled")
+                    Text(exceptionDetail(rule))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -56,6 +56,15 @@ struct SiteExceptionsView: View {
                 set: { enabled in
                     var next = rule
                     next.enabled = enabled
+                    store.updateRule(next)
+                }
+            ))
+
+            Toggle("Ignore detected dark mode", isOn: Binding(
+                get: { rule.ignoreDetectedDark },
+                set: { ignore in
+                    var next = rule
+                    next.ignoreDetectedDark = ignore
                     store.updateRule(next)
                 }
             ))
@@ -76,6 +85,15 @@ struct SiteExceptionsView: View {
             .pickerStyle(.menu)
         }
         .padding(.vertical, 6)
+    }
+
+    private func exceptionDetail(_ rule: SiteRule) -> String {
+        if !rule.enabled { return "Disabled" }
+        var parts = [store.settings.themeName(for: rule.theme)]
+        if rule.ignoreDetectedDark {
+            parts.append("Ignores detected dark mode")
+        }
+        return parts.joined(separator: ", ")
     }
 }
 

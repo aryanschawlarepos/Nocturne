@@ -85,7 +85,7 @@ If native messaging fails after a bundle ID change, delete the app from the phon
 ## Behavior notes
 
 - Default policy follows `prefers-color-scheme: dark`.
-- Sites that declare `color-scheme: dark` or already paint a background with luminance below `0.25` are left alone, unless Nocturnal is selected.
+- Sites that declare `color-scheme: dark` or already paint a background with luminance below `0.25` are left alone, unless Nocturnal is selected or the site has **Ignore detected dark mode** turned on. That override is for pages another extension already darkened.
 - Nocturnal paints every non-media surface midnight black and keeps the site’s own text colors. Text that would disappear on black is lifted in lightness while keeping its original hue.
 - Images, video, canvas, and SVG stay un-inverted. The optional dimming toggle applies `brightness(0.85)` to images and video.
 - Per-site rules are stored by registrable hostname (`www` is stripped) and sync between the Safari popup and the host app through the App Group.

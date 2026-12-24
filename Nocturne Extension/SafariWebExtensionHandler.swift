@@ -89,10 +89,22 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             }
 
             var settings = SharedSettingsStore.load()
-            let enabled = payload["enabled"] as? Bool ?? true
+            let existing = settings.siteRules[domain]
+            let enabled = payload["enabled"] as? Bool ?? existing?.enabled ?? true
             let themeRaw = payload["theme"] as? String
-            let theme = settings.isKnownTheme(themeRaw) ? themeRaw : nil
-            settings.siteRules[domain] = SiteRule(domain: domain, enabled: enabled, theme: theme)
+            let theme: String?
+            if payload.keys.contains("theme") {
+                theme = settings.isKnownTheme(themeRaw) ? themeRaw : nil
+            } else {
+                theme = existing?.theme
+            }
+            let ignoreDetectedDark = payload["ignoreDetectedDark"] as? Bool ?? existing?.ignoreDetectedDark ?? false
+            settings.siteRules[domain] = SiteRule(
+                domain: domain,
+                enabled: enabled,
+                theme: theme,
+                ignoreDetectedDark: ignoreDetectedDark
+            )
             let saved = SharedSettingsStore.save(settings)
             return success(settings: saved)
 

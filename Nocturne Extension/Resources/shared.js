@@ -132,7 +132,8 @@
       if (!normalizedDomain) return;
       siteRules[normalizedDomain] = {
         enabled: rule.enabled !== false,
-        theme: allowed.includes(rule.theme) ? rule.theme : null
+        theme: allowed.includes(rule.theme) ? rule.theme : null,
+        ignoreDetectedDark: rule.ignoreDetectedDark === true
       };
     });
 
@@ -187,6 +188,7 @@
     const safe = cloneSettings(settings);
     const match = findSiteRule(safe, hostname);
     const siteEnabled = match ? match.rule.enabled !== false : true;
+    const ignoreDetectedDark = Boolean(match && match.rule.ignoreDetectedDark);
     const themeId = (match && match.rule.theme) || safe.defaultTheme;
     const theme = themeById(safe, themeId);
     const systemAllows = safe.followSystem ? Boolean(prefersDark) : true;
@@ -198,6 +200,7 @@
       themeId: theme.id,
       dimImages: safe.dimImages,
       siteEnabled,
+      ignoreDetectedDark,
       globalEnabled: safe.globalEnabled,
       followSystem: safe.followSystem,
       matchedDomain: match ? match.domain : normalizeDomain(hostname),

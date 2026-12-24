@@ -16,7 +16,7 @@ final class SettingsStore: ObservableObject {
     var filteredExceptions: [SiteRule] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         let rules = settings.exceptionList.filter { rule in
-            rule.enabled == false || rule.theme != nil
+            rule.enabled == false || rule.theme != nil || rule.ignoreDetectedDark
         }
         guard !query.isEmpty else { return rules }
         return rules.filter { $0.domain.localizedCaseInsensitiveContains(query) }

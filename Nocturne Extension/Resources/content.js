@@ -555,8 +555,8 @@
     state.policy = policy;
 
     const readyToJudge = Boolean(document.body) || document.readyState !== "loading";
-    const forceNocturnal = Boolean(policy.active && isNocturnal(policy.theme));
-    if (policy.active && readyToJudge && siteAlreadyDark() && !forceNocturnal) {
+    const forceApply = Boolean(policy.active && (isNocturnal(policy.theme) || policy.ignoreDetectedDark));
+    if (policy.active && readyToJudge && siteAlreadyDark() && !forceApply) {
       state.nativeDark = true;
       teardown();
       document.documentElement.classList.add("nocturne-skip");
@@ -633,10 +633,11 @@
       }
       if (message.type !== "nocturne:getStatus") return;
       const policy = shared.resolvePolicy(state.settings, hostname(), darkQuery.matches);
-      const nocturnal = isNocturnal(policy.theme);
+      const forceApply = isNocturnal(policy.theme) || policy.ignoreDetectedDark;
       sendResponse({
-        nativeDark: !nocturnal && (state.nativeDark || siteAlreadyDark()),
-        active: Boolean(policy.active && (nocturnal || !state.nativeDark)),
+        nativeDark: !forceApply && (state.nativeDark || siteAlreadyDark()),
+        active: Boolean(policy.active && (forceApply || !state.nativeDark)),
+        ignoreDetectedDark: Boolean(policy.ignoreDetectedDark),
         themeId: policy.themeId,
         domain: shared.normalizeDomain(hostname())
       });

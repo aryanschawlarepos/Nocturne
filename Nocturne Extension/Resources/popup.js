@@ -4,6 +4,7 @@ const shared = globalThis.NocturneShared;
 const domainEl = document.getElementById("domain");
 const pillEl = document.getElementById("status-pill");
 const enabledEl = document.getElementById("site-enabled");
+const ignoreDetectedDarkEl = document.getElementById("ignore-detected-dark");
 const themeListEl = document.getElementById("theme-list");
 const defaultThemeListEl = document.getElementById("default-theme-list");
 const defaultThemeBtn = document.getElementById("use-default-theme");
@@ -33,7 +34,7 @@ function setStatus(text, mode) {
 
 function currentRule() {
   const match = shared.findSiteRule(state.settings, state.domain);
-  return match ? match.rule : { enabled: true, theme: null };
+  return match ? match.rule : { enabled: true, theme: null, ignoreDetectedDark: false };
 }
 
 function themeButton(theme, selected, onClick) {
@@ -55,7 +56,11 @@ function renderThemes() {
       themeButton(theme, state.settings.defaultTheme === theme.id, () => patchSettings({ defaultTheme: theme.id }))
     );
     themeListEl.appendChild(
-      themeButton(theme, rule.theme === theme.id, () => saveRule({ enabled: enabledEl.checked, theme: theme.id }))
+      themeButton(theme, rule.theme === theme.id, () => saveRule({
+        enabled: enabledEl.checked,
+        theme: theme.id,
+        ignoreDetectedDark: ignoreDetectedDarkEl.checked
+      }))
     );
   });
 }
@@ -70,6 +75,7 @@ function render() {
 
   domainEl.textContent = state.domain || "This page";
   enabledEl.checked = rule.enabled !== false;
+  ignoreDetectedDarkEl.checked = rule.ignoreDetectedDark === true;
   globalEnabledEl.checked = state.settings.globalEnabled;
   followSystemEl.checked = state.settings.followSystem;
   dimImagesEl.checked = state.settings.dimImages;
@@ -77,7 +83,7 @@ function render() {
 
   if (!state.settings.globalEnabled) {
     setStatus("Nocturne is turned off.", "off");
-  } else if (state.nativeDark && policy.active && !(policy.theme && policy.theme.nocturnal)) {
+  } else if (state.nativeDark && policy.active && !(policy.theme && policy.theme.nocturnal) && !policy.ignoreDetectedDark) {
     setStatus("This site already uses a dark appearance, so Nocturne stays out of the way.", "off");
   } else if (!policy.active) {
     setStatus("Dark mode is inactive on this page right now.", "off");
@@ -139,7 +145,8 @@ async function saveRule(next) {
     type: "setSiteRule",
     domain: state.domain,
     enabled: next.enabled,
-    theme: next.theme
+    theme: next.theme,
+    ignoreDetectedDark: next.ignoreDetectedDark === true
   });
   if (!response || response.ok === false) {
     setStatus((response && response.error) || "Could not save this site rule.", "off");
@@ -180,11 +187,28 @@ async function saveCustomTheme() {
 
 enabledEl.addEventListener("change", () => {
   const rule = currentRule();
-  saveRule({ enabled: enabledEl.checked, theme: rule.theme });
+  saveRule({
+    enabled: enabledEl.checked,
+    theme: rule.theme,
+    ignoreDetectedDark: ignoreDetectedDarkEl.checked
+  });
+});
+
+ignoreDetectedDarkEl.addEventListener("change", () => {
+  const rule = currentRule();
+  saveRule({
+    enabled: enabledEl.checked,
+    theme: rule.theme,
+    ignoreDetectedDark: ignoreDetectedDarkEl.checked
+  });
 });
 
 defaultThemeBtn.addEventListener("click", () => {
-  saveRule({ enabled: enabledEl.checked, theme: null });
+  saveRule({
+    enabled: enabledEl.checked,
+    theme: null,
+    ignoreDetectedDark: ignoreDetectedDarkEl.checked
+  });
 });
 
 globalEnabledEl.addEventListener("change", () => {

@@ -147,8 +147,28 @@ struct SiteRule: Codable, Equatable, Identifiable {
     var domain: String
     var enabled: Bool
     var theme: String?
+    var ignoreDetectedDark: Bool
 
     var id: String { domain }
+
+    enum CodingKeys: String, CodingKey {
+        case domain, enabled, theme, ignoreDetectedDark
+    }
+
+    init(domain: String, enabled: Bool, theme: String?, ignoreDetectedDark: Bool = false) {
+        self.domain = domain
+        self.enabled = enabled
+        self.theme = theme
+        self.ignoreDetectedDark = ignoreDetectedDark
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        domain = try container.decode(String.self, forKey: .domain)
+        enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        theme = try container.decodeIfPresent(String.self, forKey: .theme)
+        ignoreDetectedDark = try container.decodeIfPresent(Bool.self, forKey: .ignoreDetectedDark) ?? false
+    }
 }
 
 struct AppSettings: Codable, Equatable {
@@ -223,7 +243,8 @@ struct AppSettings: Codable, Equatable {
         for (domain, rule) in siteRules {
             var payload: [String: Any] = [
                 "domain": rule.domain,
-                "enabled": rule.enabled
+                "enabled": rule.enabled,
+                "ignoreDetectedDark": rule.ignoreDetectedDark
             ]
             if let theme = rule.theme {
                 payload["theme"] = theme
@@ -283,7 +304,13 @@ struct AppSettings: Codable, Equatable {
                 guard !normalized.isEmpty else { continue }
                 let enabled = payload["enabled"] as? Bool ?? true
                 let themeRaw = payload["theme"] as? String
-                parsed[normalized] = SiteRule(domain: normalized, enabled: enabled, theme: themeRaw)
+                let ignoreDetectedDark = payload["ignoreDetectedDark"] as? Bool ?? false
+                parsed[normalized] = SiteRule(
+                    domain: normalized,
+                    enabled: enabled,
+                    theme: themeRaw,
+                    ignoreDetectedDark: ignoreDetectedDark
+                )
             }
             settings.siteRules = parsed
         }
