@@ -1,0 +1,56 @@
+name: Build iOS IPA
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check extension scripts
+        run: |
+          for f in "Nocturne Extension/Resources/"*.js; do node --check "$f"; done
+          node -e "JSON.parse(require('fs').readFileSync('Nocturne Extension/Resources/manifest.json','utf8'))"
+
+      - name: Archive (unsigned)
+        shell: bash -eo pipefail {0}
+        run: |
+          xcodebuild archive \
+            -project Nocturne.xcodeproj \
+            -scheme Nocturne \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Nocturne.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tee "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: Package IPA
+        run: |
+          APP="$RUNNER_TEMP/Nocturne.xcarchive/Products/Applications/Nocturne.app"
+          APPEX="$APP/PlugIns/Nocturne Extension.appex"
+          # Fail if the Safari extension didn't get embedded with its resources.
+          test -d "$APPEX"
+          test -f "$APPEX/manifest.json"
+          test -f "$APPEX/content.js"
+          test -f "$APPEX/shared.js"
+          test -f "$APPEX/background.js"
+          test -f "$APPEX/popup.html"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa" && zip -qry Nocturne-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nocturne-unsigned-ipa
+          path: ${{ runner.temp }}/ipa/Nocturne-unsigned.ipa
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: xcodebuild-log
+          path: ${{ runner.temp }}/xcodebuild.log

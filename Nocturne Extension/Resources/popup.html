@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nocturne</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div>
+        <p class="kicker">Current site</p>
+        <h1 id="domain">Loading…</h1>
+      </div>
+      <span id="status-pill" class="pill">Checking</span>
+    </header>
+
+    <section class="card">
+      <p class="section-label">App settings</p>
+      <label class="row">
+        <span>
+          <strong>Enable Nocturne</strong>
+          <small>Turns the extension on or off everywhere.</small>
+        </span>
+        <input id="global-enabled" type="checkbox" />
+      </label>
+      <label class="row spaced">
+        <span>
+          <strong>Follow system appearance</strong>
+          <small>Apply dark mode only when Safari is in Dark Mode.</small>
+        </span>
+        <input id="follow-system" type="checkbox" />
+      </label>
+      <label class="row spaced">
+        <span>
+          <strong>Dim images at night</strong>
+          <small>Lowers photo and video brightness slightly.</small>
+        </span>
+        <input id="dim-images" type="checkbox" />
+      </label>
+    </section>
+
+    <section class="card">
+      <p class="section-label">Default theme</p>
+      <div id="default-theme-list" class="theme-list"></div>
+    </section>
+
+    <section class="card">
+      <p class="section-label">Create a theme</p>
+      <label class="field">
+        <span>Name</span>
+        <input id="theme-name" type="text" maxlength="32" placeholder="Midnight Ink" />
+      </label>
+      <div class="color-grid">
+        <label class="field">
+          <span>Background</span>
+          <input id="theme-bg" type="color" value="#121212" />
+        </label>
+        <label class="field">
+          <span>Text</span>
+          <input id="theme-text" type="color" value="#f2f2f2" />
+        </label>
+        <label class="field">
+          <span>Links</span>
+          <input id="theme-link" type="color" value="#8ab4f8" />
+        </label>
+      </div>
+      <label class="row spaced">
+        <span>
+          <strong>Keep original text colors</strong>
+          <small>Use this for a custom nocturnal palette.</small>
+        </span>
+        <input id="theme-nocturnal" type="checkbox" />
+      </label>
+      <button id="save-theme" class="primary-button" type="button">Save theme</button>
+    </section>
+
+    <section class="card">
+      <label class="row">
+        <span>
+          <strong>Enable on this site</strong>
+          <small>Turn Nocturne off without changing other sites.</small>
+        </span>
+        <input id="site-enabled" type="checkbox" />
+      </label>
+    </section>
+
+    <section class="card">
+      <p class="section-label">Theme for this site</p>
+      <div id="theme-list" class="theme-list"></div>
+      <button id="use-default-theme" class="text-button" type="button">Use global default</button>
+    </section>
+
+    <section class="card muted-card">
+      <p id="status-copy" class="status-copy">Reading saved settings…</p>
+    </section>
+
+    <script src="shared.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
