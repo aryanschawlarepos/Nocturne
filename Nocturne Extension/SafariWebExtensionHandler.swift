@@ -99,11 +99,22 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                 theme = existing?.theme
             }
             let ignoreDetectedDark = payload["ignoreDetectedDark"] as? Bool ?? existing?.ignoreDetectedDark ?? false
+            let mode: String
+            if let rawMode = payload["mode"] as? String {
+                mode = SiteRule.normalizedMode(rawMode, enabled: enabled)
+            } else if payload["enabled"] as? Bool == false {
+                mode = "off"
+            } else if existing?.mode == "on" && enabled {
+                mode = "on"
+            } else {
+                mode = enabled ? "auto" : "off"
+            }
             settings.siteRules[domain] = SiteRule(
                 domain: domain,
-                enabled: enabled,
+                enabled: mode != "off",
                 theme: theme,
-                ignoreDetectedDark: ignoreDetectedDark
+                ignoreDetectedDark: ignoreDetectedDark,
+                mode: mode
             )
             let saved = SharedSettingsStore.save(settings)
             return success(settings: saved)

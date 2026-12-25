@@ -51,14 +51,19 @@ struct SiteExceptionsView: View {
                 .font(.caption)
             }
 
-            Toggle("Enabled on this site", isOn: Binding(
-                get: { rule.enabled },
-                set: { enabled in
+            Picker("This website", selection: Binding(
+                get: { rule.mode },
+                set: { mode in
                     var next = rule
-                    next.enabled = enabled
+                    next.setMode(mode)
                     store.updateRule(next)
                 }
-            ))
+            )) {
+                Text("Auto").tag("auto")
+                Text("Always").tag("on")
+                Text("Never").tag("off")
+            }
+            .pickerStyle(.segmented)
 
             Toggle("Ignore detected dark mode", isOn: Binding(
                 get: { rule.ignoreDetectedDark },
@@ -88,8 +93,8 @@ struct SiteExceptionsView: View {
     }
 
     private func exceptionDetail(_ rule: SiteRule) -> String {
-        if !rule.enabled { return "Disabled" }
-        var parts = [store.settings.themeName(for: rule.theme)]
+        if rule.mode == "off" || !rule.enabled { return "Never" }
+        var parts = [rule.mode == "on" ? "Always" : "Auto", store.settings.themeName(for: rule.theme)]
         if rule.ignoreDetectedDark {
             parts.append("Ignores detected dark mode")
         }

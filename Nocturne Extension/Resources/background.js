@@ -6,7 +6,7 @@ function cloneDefaults() {
   return {
     globalEnabled: true,
     followSystem: true,
-    defaultTheme: "darkGray",
+    defaultTheme: "dark",
     dimImages: false,
     siteRules: {},
     customThemes: [],
@@ -122,7 +122,8 @@ api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         domain: message.domain,
         enabled: message.enabled,
         theme: message.theme ?? null,
-        ignoreDetectedDark: message.ignoreDetectedDark === true
+        ignoreDetectedDark: message.ignoreDetectedDark === true,
+        mode: message.mode || (message.enabled === false ? "off" : "auto")
       });
       sendResponse(response);
       return;

@@ -53,7 +53,8 @@ struct CustomThemesView: View {
                         Button("Delete", role: .destructive) {
                             store.deleteCustomTheme(id: theme.id)
                         }
-                        .font(.caption)
+                        .font(.caption.weight(.semibold))
+                        .accessibilityLabel("Delete \(theme.name)")
                     }
                 }
             }

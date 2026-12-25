@@ -84,9 +84,11 @@ If native messaging fails after a bundle ID change, delete the app from the phon
 
 ## Behavior notes
 
-- Default policy follows `prefers-color-scheme: dark`.
-- Sites that declare `color-scheme: dark` or already paint a background with luminance below `0.25` are left alone, unless Nocturnal is selected or the site has **Ignore detected dark mode** turned on. That override is for pages another extension already darkened.
+- Default policy follows `prefers-color-scheme: dark`. The default theme is **Dark**, a regular charcoal dark mode. **Regular Dark** recreates Noir’s default Dark look: a balanced charcoal canvas with soft light text.
+- Custom themes can be deleted in the companion app or from the Safari popup. Built-in themes stay in the list.
+- Sites that declare `color-scheme: dark` or already paint a background with luminance below `0.25` are left alone, unless Nocturnal is selected or the site has **Ignore Built-In Dark Mode** turned on. That override is for pages another extension already darkened.
+- In Safari, each site can be set to Auto, Always, or Never. Auto follows the default settings, Always applies dark mode even in light appearance, and Never leaves that site alone.
 - Nocturnal paints every non-media surface midnight black and keeps the site’s own text colors. Text that would disappear on black is lifted in lightness while keeping its original hue.
 - Images, video, canvas, and SVG stay un-inverted. The optional dimming toggle applies `brightness(0.85)` to images and video.
 - Per-site rules are stored by registrable hostname (`www` is stripped) and sync between the Safari popup and the host app through the App Group.
-- Custom themes can be created in the companion app or on the Safari extension popup. Both surfaces write the same App Group settings, so a change in Safari shows up in the app the next time it becomes active.
+- Custom themes can be created or deleted in the companion app or on the Safari extension popup. Both surfaces write the same App Group settings, so a change in Safari shows up in the app the next time it becomes active.

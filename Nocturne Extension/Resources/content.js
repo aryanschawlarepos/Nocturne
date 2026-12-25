@@ -100,6 +100,13 @@
     return luminance(color) < 0.25;
   }
 
+  function isNocturneSheet(sheet) {
+    const href = (sheet && sheet.href) || "";
+    if (href.includes("content.css")) return true;
+    const ownerId = sheet && sheet.ownerNode && sheet.ownerNode.id;
+    return ownerId === STYLE_ID || ownerId === VAR_STYLE_ID;
+  }
+
   function declaredDarkScheme() {
     const metas = document.querySelectorAll('meta[name="color-scheme"], meta[name="supported-color-schemes"]');
     for (const meta of metas) {
@@ -107,11 +114,16 @@
       if (content === "dark" || content === "dark only") return true;
     }
 
-    const htmlScheme = (getComputedStyle(document.documentElement).colorScheme || "").toLowerCase();
-    if (htmlScheme === "dark" || htmlScheme === "dark only") return true;
+    const root = document.documentElement;
+    const paintedByNocturne = Boolean(root && (root.classList.contains("nocturne-on") || root.getAttribute("data-nocturne") === "pending"));
+    if (!paintedByNocturne) {
+      const htmlScheme = (getComputedStyle(root).colorScheme || "").toLowerCase();
+      if (htmlScheme === "dark" || htmlScheme === "dark only") return true;
+    }
 
     try {
       for (const sheet of Array.from(document.styleSheets)) {
+        if (isNocturneSheet(sheet)) continue;
         let rules;
         try {
           rules = sheet.cssRules;
@@ -121,7 +133,7 @@
         if (!rules) continue;
         for (const rule of Array.from(rules)) {
           const text = rule.cssText || "";
-          if (/color-scheme\s*:\s*dark(\s+only)?\s*;/i.test(text) && !/light/i.test(text.split("color-scheme")[1] || "")) {
+          if (/color-scheme\s*:\s*dark(\s+only)?\s*;/i.test(text) && !/light/i.test((text.split("color-scheme")[1] || ""))) {
             return true;
           }
         }
@@ -133,6 +145,10 @@
   }
 
   function siteAlreadyDark() {
+    const root = document.documentElement;
+    if (root && root.classList.contains("nocturne-on")) {
+      return Boolean(state.nativeDark);
+    }
     if (pageLooksDark()) {
       const textSource = document.body || document.documentElement;
       const text = parseColor(getComputedStyle(textSource).color);
@@ -212,6 +228,8 @@
     const rootStyle = getComputedStyle(document.documentElement);
     try {
       for (const sheet of Array.from(document.styleSheets)) {
+        const ownerId = sheet.ownerNode && sheet.ownerNode.id;
+        if (ownerId === STYLE_ID || ownerId === VAR_STYLE_ID) continue;
         let rules;
         try {
           rules = sheet.cssRules;
@@ -223,7 +241,7 @@
           if (!rule.style || !rule.selectorText) continue;
           if (!/(^|,)\s*(:root|html|body)\b/.test(rule.selectorText)) continue;
           for (const name of Array.from(rule.style)) {
-            if (!name.startsWith("--")) continue;
+            if (!name.startsWith("--") || name.startsWith("--nocturne-")) continue;
             const raw = rootStyle.getPropertyValue(name).trim() || rule.style.getPropertyValue(name).trim();
             const color = parseColor(raw);
             if (!color || color.a < 0.2) continue;
@@ -273,6 +291,24 @@
     if (lum <= 0.28) return "text";
     if (lum <= 0.46) return "muted";
     return null;
+  }
+
+  function keepRemappedBackground(element, color) {
+    const existing = element.getAttribute("data-nocturne-bg");
+    if (!existing || !color) return null;
+    return luminance(color) < 0.32 ? existing : null;
+  }
+
+  function keepRemappedForeground(element, color) {
+    const existing = element.getAttribute("data-nocturne-fg");
+    if (!existing || !color) return null;
+    return luminance(color) >= 0.46 ? existing : null;
+  }
+
+  function keepRemappedBorder(element, color, style) {
+    if (element.getAttribute("data-nocturne-border") !== "1") return false;
+    if (!color || style.borderTopStyle === "none") return false;
+    return luminance(color) <= 0.55;
   }
 
   function looksLikePhotoBackground(style) {
@@ -390,18 +426,18 @@
 
     if (!looksLikePhotoBackground(style)) {
       const bg = parseColor(style.backgroundColor);
-      const bgKind = classifyBackground(bg);
+      const bgKind = classifyBackground(bg) || keepRemappedBackground(element, bg);
       if (bgKind) element.setAttribute("data-nocturne-bg", bgKind);
       else element.removeAttribute("data-nocturne-bg");
     }
 
     const fg = parseColor(style.color);
-    const fgKind = classifyForeground(fg, element);
+    const fgKind = classifyForeground(fg, element) || keepRemappedForeground(element, fg);
     if (fgKind) element.setAttribute("data-nocturne-fg", fgKind);
     else element.removeAttribute("data-nocturne-fg");
 
     const border = parseColor(style.borderTopColor);
-    if (border && border.a > 0.15 && luminance(border) > 0.55 && style.borderTopStyle !== "none") {
+    if ((border && border.a > 0.15 && luminance(border) > 0.55 && style.borderTopStyle !== "none") || keepRemappedBorder(element, border, style)) {
       element.setAttribute("data-nocturne-border", "1");
     } else {
       element.removeAttribute("data-nocturne-border");

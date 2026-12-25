@@ -1,6 +1,8 @@
 import Foundation
 
 enum ThemeID: String, Codable, CaseIterable, Identifiable {
+    case dark
+    case regularDark
     case trueBlack
     case darkGray
     case slate
@@ -10,6 +12,8 @@ enum ThemeID: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
+        case .dark: return "Dark"
+        case .regularDark: return "Regular Dark"
         case .trueBlack: return "True Black"
         case .darkGray: return "Dark Gray"
         case .slate: return "Slate"
@@ -19,6 +23,8 @@ enum ThemeID: String, Codable, CaseIterable, Identifiable {
 
     var backgroundHex: String {
         switch self {
+        case .dark: return "#1C1C1E"
+        case .regularDark: return "#1A1D21"
         case .trueBlack: return "#000000"
         case .darkGray: return "#121212"
         case .slate: return "#1E293B"
@@ -28,6 +34,8 @@ enum ThemeID: String, Codable, CaseIterable, Identifiable {
 
     var detail: String {
         switch self {
+        case .dark: return "Regular dark mode"
+        case .regularDark: return "Noir-style regular dark"
         case .trueBlack: return "#000000"
         case .darkGray: return "#121212"
         case .slate: return "#1E293B"
@@ -148,26 +156,44 @@ struct SiteRule: Codable, Equatable, Identifiable {
     var enabled: Bool
     var theme: String?
     var ignoreDetectedDark: Bool
+    var mode: String
 
     var id: String { domain }
 
     enum CodingKeys: String, CodingKey {
-        case domain, enabled, theme, ignoreDetectedDark
+        case domain, enabled, theme, ignoreDetectedDark, mode
     }
 
-    init(domain: String, enabled: Bool, theme: String?, ignoreDetectedDark: Bool = false) {
+    init(domain: String, enabled: Bool, theme: String?, ignoreDetectedDark: Bool = false, mode: String? = nil) {
         self.domain = domain
-        self.enabled = enabled
         self.theme = theme
         self.ignoreDetectedDark = ignoreDetectedDark
+        self.mode = SiteRule.normalizedMode(mode, enabled: enabled)
+        self.enabled = self.mode != "off"
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         domain = try container.decode(String.self, forKey: .domain)
-        enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        let decodedEnabled = try container.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
         theme = try container.decodeIfPresent(String.self, forKey: .theme)
         ignoreDetectedDark = try container.decodeIfPresent(Bool.self, forKey: .ignoreDetectedDark) ?? false
+        mode = SiteRule.normalizedMode(try container.decodeIfPresent(String.self, forKey: .mode), enabled: decodedEnabled)
+        enabled = mode != "off"
+    }
+
+    static func normalizedMode(_ mode: String?, enabled: Bool) -> String {
+        switch mode {
+        case "on", "off", "auto":
+            return mode!
+        default:
+            return enabled ? "auto" : "off"
+        }
+    }
+
+    mutating func setMode(_ next: String) {
+        mode = SiteRule.normalizedMode(next, enabled: next != "off")
+        enabled = mode != "off"
     }
 }
 
@@ -183,7 +209,7 @@ struct AppSettings: Codable, Equatable {
     static let `default` = AppSettings(
         globalEnabled: true,
         followSystem: true,
-        defaultTheme: ThemeID.darkGray.rawValue,
+        defaultTheme: ThemeID.dark.rawValue,
         dimImages: false,
         siteRules: [:],
         customThemes: [],
@@ -227,7 +253,7 @@ struct AppSettings: Codable, Equatable {
 
     mutating func sanitizeThemeReferences() {
         if !isKnownTheme(defaultTheme) {
-            defaultTheme = ThemeID.darkGray.rawValue
+            defaultTheme = ThemeID.dark.rawValue
         }
         for (domain, rule) in siteRules {
             if let theme = rule.theme, !isKnownTheme(theme) {
@@ -244,7 +270,8 @@ struct AppSettings: Codable, Equatable {
             var payload: [String: Any] = [
                 "domain": rule.domain,
                 "enabled": rule.enabled,
-                "ignoreDetectedDark": rule.ignoreDetectedDark
+                "ignoreDetectedDark": rule.ignoreDetectedDark,
+                "mode": rule.mode
             ]
             if let theme = rule.theme {
                 payload["theme"] = theme
@@ -305,11 +332,13 @@ struct AppSettings: Codable, Equatable {
                 let enabled = payload["enabled"] as? Bool ?? true
                 let themeRaw = payload["theme"] as? String
                 let ignoreDetectedDark = payload["ignoreDetectedDark"] as? Bool ?? false
+                let mode = payload["mode"] as? String
                 parsed[normalized] = SiteRule(
                     domain: normalized,
                     enabled: enabled,
                     theme: themeRaw,
-                    ignoreDetectedDark: ignoreDetectedDark
+                    ignoreDetectedDark: ignoreDetectedDark,
+                    mode: mode
                 )
             }
             settings.siteRules = parsed
@@ -345,7 +374,7 @@ struct AppSettings: Codable, Equatable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         globalEnabled = try container.decodeIfPresent(Bool.self, forKey: .globalEnabled) ?? true
         followSystem = try container.decodeIfPresent(Bool.self, forKey: .followSystem) ?? true
-        defaultTheme = try container.decodeIfPresent(String.self, forKey: .defaultTheme) ?? ThemeID.darkGray.rawValue
+        defaultTheme = try container.decodeIfPresent(String.self, forKey: .defaultTheme) ?? ThemeID.dark.rawValue
         dimImages = try container.decodeIfPresent(Bool.self, forKey: .dimImages) ?? false
         siteRules = try container.decodeIfPresent([String: SiteRule].self, forKey: .siteRules) ?? [:]
         customThemes = try container.decodeIfPresent([CustomTheme].self, forKey: .customThemes) ?? []

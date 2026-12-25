@@ -7,100 +7,140 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header class="header">
-      <div>
-        <p class="kicker">Current site</p>
-        <h1 id="domain">Loading…</h1>
-      </div>
-      <span id="status-pill" class="pill">Checking</span>
-    </header>
+    <main id="view-main" class="view">
+      <header class="nav">
+        <div>
+          <h1>Nocturne</h1>
+          <p id="domain" class="subtitle">Loading…</p>
+        </div>
+      </header>
 
-    <section class="card">
-      <p class="section-label">App settings</p>
-      <label class="row">
-        <span>
-          <strong>Enable Nocturne</strong>
-          <small>Turns the extension on or off everywhere.</small>
-        </span>
-        <input id="global-enabled" type="checkbox" />
-      </label>
-      <label class="row spaced">
-        <span>
-          <strong>Follow system appearance</strong>
-          <small>Apply dark mode only when Safari is in Dark Mode.</small>
-        </span>
-        <input id="follow-system" type="checkbox" />
-      </label>
-      <label class="row spaced">
-        <span>
-          <strong>Dim images at night</strong>
-          <small>Lowers photo and video brightness slightly.</small>
-        </span>
-        <input id="dim-images" type="checkbox" />
-      </label>
-    </section>
+      <section class="group">
+        <div class="segmented" id="site-mode" role="radiogroup" aria-label="This website">
+          <button type="button" data-mode="auto" role="radio">Auto</button>
+          <button type="button" data-mode="on" role="radio">Always</button>
+          <button type="button" data-mode="off" role="radio">Never</button>
+        </div>
+        <p class="footer" id="site-mode-copy">Auto follows your default settings for this website.</p>
+      </section>
 
-    <section class="card">
-      <p class="section-label">Default theme</p>
-      <div id="default-theme-list" class="theme-list"></div>
-    </section>
+      <section class="group">
+        <button type="button" class="nav-row" id="open-site-theme">
+          <span>Theme</span>
+          <span class="value"><span id="site-theme-name">Dark</span><span class="chevron" aria-hidden="true"></span></span>
+        </button>
+        <label class="row">
+          <span>Ignore Built-In Dark Mode</span>
+          <input id="ignore-detected-dark" type="checkbox" />
+        </label>
+      </section>
 
-    <section class="card">
-      <p class="section-label">Create a theme</p>
-      <label class="field">
-        <span>Name</span>
-        <input id="theme-name" type="text" maxlength="32" placeholder="Midnight Ink" />
-      </label>
-      <div class="color-grid">
+      <section class="group">
+        <button type="button" class="nav-row" id="open-defaults">
+          <span>Default Settings</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+      </section>
+
+      <p id="status-copy" class="status">Reading saved settings…</p>
+    </main>
+
+    <main id="view-site-theme" class="view" hidden>
+      <header class="nav">
+        <button type="button" class="back" data-back="main">Nocturne</button>
+        <h1>Theme</h1>
+        <span class="nav-spacer"></span>
+      </header>
+      <section class="group" id="theme-list"></section>
+      <button type="button" class="text-button" id="use-default-theme">Use Default Theme</button>
+    </main>
+
+    <main id="view-defaults" class="view" hidden>
+      <header class="nav">
+        <button type="button" class="back" data-back="main">Nocturne</button>
+        <h1>Default Settings</h1>
+        <span class="nav-spacer"></span>
+      </header>
+      <p class="footer inset">These settings apply to every website, unless a website has its own setting.</p>
+      <section class="group">
+        <label class="row">
+          <span>Enabled</span>
+          <input id="global-enabled" type="checkbox" />
+        </label>
+        <label class="row">
+          <span>Follow System Appearance</span>
+          <input id="follow-system" type="checkbox" />
+        </label>
+        <label class="row">
+          <span>Dim Images</span>
+          <input id="dim-images" type="checkbox" />
+        </label>
+        <button type="button" class="nav-row" id="open-default-theme">
+          <span>Theme</span>
+          <span class="value"><span id="default-theme-name">Dark</span><span class="chevron" aria-hidden="true"></span></span>
+        </button>
+      </section>
+      <section class="group">
+        <button type="button" class="nav-row" id="open-custom-themes">
+          <span>Custom Themes</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="nav-row" id="open-new-theme">
+          <span>New Theme</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+      </section>
+    </main>
+
+    <main id="view-custom-themes" class="view" hidden>
+      <header class="nav">
+        <button type="button" class="back" data-back="defaults">Settings</button>
+        <h1>Custom Themes</h1>
+        <span class="nav-spacer"></span>
+      </header>
+      <p class="footer inset" id="custom-theme-empty">No custom themes yet.</p>
+      <section class="group" id="custom-theme-list"></section>
+    </main>
+
+    <main id="view-default-theme" class="view" hidden>
+      <header class="nav">
+        <button type="button" class="back" data-back="defaults">Settings</button>
+        <h1>Theme</h1>
+        <span class="nav-spacer"></span>
+      </header>
+      <section class="group" id="default-theme-list"></section>
+    </main>
+
+    <main id="view-new-theme" class="view" hidden>
+      <header class="nav">
+        <button type="button" class="back" data-back="defaults">Settings</button>
+        <h1>New Theme</h1>
+        <span class="nav-spacer"></span>
+      </header>
+      <section class="group">
         <label class="field">
+          <span>Name</span>
+          <input id="theme-name" type="text" maxlength="32" placeholder="Midnight" />
+        </label>
+        <label class="row">
           <span>Background</span>
-          <input id="theme-bg" type="color" value="#121212" />
+          <input id="theme-bg" type="color" value="#1c1c1e" />
         </label>
-        <label class="field">
+        <label class="row">
           <span>Text</span>
-          <input id="theme-text" type="color" value="#f2f2f2" />
+          <input id="theme-text" type="color" value="#f2f2f7" />
         </label>
-        <label class="field">
+        <label class="row">
           <span>Links</span>
-          <input id="theme-link" type="color" value="#8ab4f8" />
+          <input id="theme-link" type="color" value="#64a8ff" />
         </label>
-      </div>
-      <label class="row spaced">
-        <span>
-          <strong>Keep original text colors</strong>
-          <small>Use this for a custom nocturnal palette.</small>
-        </span>
-        <input id="theme-nocturnal" type="checkbox" />
-      </label>
-      <button id="save-theme" class="primary-button" type="button">Save theme</button>
-    </section>
-
-    <section class="card">
-      <label class="row">
-        <span>
-          <strong>Enable on this site</strong>
-          <small>Turn Nocturne off without changing other sites.</small>
-        </span>
-        <input id="site-enabled" type="checkbox" />
-      </label>
-      <label class="row spaced">
-        <span>
-          <strong>Ignore detected dark mode</strong>
-          <small>Apply Nocturne even if the site or another extension already made the page dark.</small>
-        </span>
-        <input id="ignore-detected-dark" type="checkbox" />
-      </label>
-    </section>
-
-    <section class="card">
-      <p class="section-label">Theme for this site</p>
-      <div id="theme-list" class="theme-list"></div>
-      <button id="use-default-theme" class="text-button" type="button">Use global default</button>
-    </section>
-
-    <section class="card muted-card">
-      <p id="status-copy" class="status-copy">Reading saved settings…</p>
-    </section>
+        <label class="row">
+          <span>Keep Original Text Colors</span>
+          <input id="theme-nocturnal" type="checkbox" />
+        </label>
+      </section>
+      <button type="button" class="primary-button" id="save-theme">Save Theme</button>
+    </main>
 
     <script src="shared.js"></script>
     <script src="popup.js"></script>

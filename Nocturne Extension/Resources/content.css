@@ -1,60 +1,60 @@
 @media (prefers-color-scheme: dark) {
   html[data-nocturne="pending"],
   html.nocturne-on {
-    background-color: #121212 !important;
+    background-color: #1c1c1e !important;
     color-scheme: dark;
   }
 }
 
 html.nocturne-on,
 html.nocturne-on body {
-  background-color: var(--nocturne-bg, #121212) !important;
+  background-color: var(--nocturne-bg, #1c1c1e) !important;
   color: var(--nocturne-text, #e8e8e8) !important;
   color-scheme: dark;
 }
 
 html.nocturne-on [data-nocturne-bg="bg"] {
-  background-color: var(--nocturne-bg) !important;
+  background-color: var(--nocturne-bg, #1c1c1e) !important;
 }
 
 html.nocturne-on [data-nocturne-bg="surface"] {
-  background-color: var(--nocturne-surface) !important;
+  background-color: var(--nocturne-surface, #2c2c2e) !important;
 }
 
 html.nocturne-on [data-nocturne-bg="elevated"] {
-  background-color: var(--nocturne-elevated) !important;
+  background-color: var(--nocturne-elevated, #3a3a3c) !important;
 }
 
 html.nocturne-on [data-nocturne-fg="text"] {
-  color: var(--nocturne-text) !important;
+  color: var(--nocturne-text, #f2f2f7) !important;
 }
 
 html.nocturne-on [data-nocturne-fg="muted"] {
-  color: var(--nocturne-muted) !important;
+  color: var(--nocturne-muted, #8e8e93) !important;
 }
 
 html.nocturne-on [data-nocturne-fg="link"],
 html.nocturne-on a[data-nocturne-fg] {
-  color: var(--nocturne-link) !important;
+  color: var(--nocturne-link, #64a8ff) !important;
 }
 
 html.nocturne-on [data-nocturne-border="1"] {
-  border-color: var(--nocturne-border) !important;
+  border-color: var(--nocturne-border, #3a3a3c) !important;
 }
 
 html.nocturne-on input,
 html.nocturne-on textarea,
 html.nocturne-on select,
 html.nocturne-on [contenteditable="true"] {
-  background-color: var(--nocturne-input) !important;
-  color: var(--nocturne-text) !important;
-  border-color: var(--nocturne-border) !important;
-  caret-color: var(--nocturne-text) !important;
+  background-color: var(--nocturne-input, #1c1c1e) !important;
+  color: var(--nocturne-text, #f2f2f7) !important;
+  border-color: var(--nocturne-border, #3a3a3c) !important;
+  caret-color: var(--nocturne-text, #f2f2f7) !important;
 }
 
 html.nocturne-on input::placeholder,
 html.nocturne-on textarea::placeholder {
-  color: var(--nocturne-muted) !important;
+  color: var(--nocturne-muted, #8e8e93) !important;
 }
 
 html.nocturne-on img,

@@ -1,7 +1,33 @@
 (function (root) {
-  const THEME_IDS = ["trueBlack", "darkGray", "slate", "nocturnal"];
+  const THEME_IDS = ["dark", "regularDark", "trueBlack", "darkGray", "slate", "nocturnal"];
 
   const THEMES = {
+    dark: {
+      id: "dark",
+      name: "Dark",
+      bg: "#1c1c1e",
+      surface: "#2c2c2e",
+      elevated: "#3a3a3c",
+      text: "#f2f2f7",
+      muted: "#8e8e93",
+      border: "#3a3a3c",
+      link: "#64a8ff",
+      input: "#1c1c1e",
+      nocturnal: false
+    },
+    regularDark: {
+      id: "regularDark",
+      name: "Regular Dark",
+      bg: "#1a1d21",
+      surface: "#24282e",
+      elevated: "#2e333a",
+      text: "#e6e9ed",
+      muted: "#9aa3ad",
+      border: "#343a42",
+      link: "#7eb6ff",
+      input: "#16191d",
+      nocturnal: false
+    },
     trueBlack: {
       id: "trueBlack",
       name: "True Black",
@@ -61,7 +87,7 @@
   const DEFAULT_SETTINGS = {
     globalEnabled: true,
     followSystem: true,
-    defaultTheme: "darkGray",
+    defaultTheme: "dark",
     dimImages: false,
     siteRules: {},
     customThemes: [],
@@ -111,7 +137,7 @@
   function themeById(settings, themeId) {
     if (THEMES[themeId]) return THEMES[themeId];
     const custom = (settings.customThemes || []).find((theme) => theme.id === themeId);
-    return custom || THEMES.darkGray;
+    return custom || THEMES.dark;
   }
 
   function availableThemes(settings) {
@@ -130,17 +156,21 @@
       if (!rule || typeof rule !== "object") return;
       const normalizedDomain = normalizeDomain(domain);
       if (!normalizedDomain) return;
+      const mode = rule.mode === "on" || rule.mode === "off" || rule.mode === "auto"
+        ? rule.mode
+        : (rule.enabled === false ? "off" : "auto");
       siteRules[normalizedDomain] = {
-        enabled: rule.enabled !== false,
+        enabled: mode !== "off",
         theme: allowed.includes(rule.theme) ? rule.theme : null,
-        ignoreDetectedDark: rule.ignoreDetectedDark === true
+        ignoreDetectedDark: rule.ignoreDetectedDark === true,
+        mode
       };
     });
 
     return {
       globalEnabled: source.globalEnabled !== false,
       followSystem: source.followSystem !== false,
-      defaultTheme: allowed.includes(source.defaultTheme) ? source.defaultTheme : "darkGray",
+      defaultTheme: allowed.includes(source.defaultTheme) ? source.defaultTheme : "dark",
       dimImages: source.dimImages === true,
       siteRules,
       customThemes,
@@ -187,11 +217,12 @@
   function resolvePolicy(settings, hostname, prefersDark) {
     const safe = cloneSettings(settings);
     const match = findSiteRule(safe, hostname);
-    const siteEnabled = match ? match.rule.enabled !== false : true;
+    const mode = match ? match.rule.mode : "auto";
+    const siteEnabled = mode !== "off";
     const ignoreDetectedDark = Boolean(match && match.rule.ignoreDetectedDark);
     const themeId = (match && match.rule.theme) || safe.defaultTheme;
     const theme = themeById(safe, themeId);
-    const systemAllows = safe.followSystem ? Boolean(prefersDark) : true;
+    const systemAllows = mode === "on" ? true : (safe.followSystem ? Boolean(prefersDark) : true);
     const active = Boolean(safe.globalEnabled && siteEnabled && systemAllows);
 
     return {
@@ -200,6 +231,7 @@
       themeId: theme.id,
       dimImages: safe.dimImages,
       siteEnabled,
+      siteMode: mode,
       ignoreDetectedDark,
       globalEnabled: safe.globalEnabled,
       followSystem: safe.followSystem,
